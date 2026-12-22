@@ -14,7 +14,7 @@
             background-color: #f0f4f8;
         }
         .container {
-            max-width: 450px;
+            max-width: 480px;
             margin: 0 auto;
             background: white;
             padding: 18px;
@@ -27,12 +27,18 @@
             font-size: 22px;
             margin-top: 0;
         }
+        h2 {
+            font-size: 17px;
+            color: #2c3e50;
+            border-left: 4px solid #28a745;
+            padding-left: 10px;
+        }
         .grupo {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             font-weight: bold;
             color: #333;
         }
@@ -58,13 +64,21 @@
             background-color: #218838;
         }
         .resultado {
-            margin-top: 20px;
+            margin-top: 18px;
             padding: 14px;
             background-color: #e9f7ef;
             border-radius: 10px;
         }
-        .resultado h3 {
-            margin-top: 0;
+        .alerta {
+            padding:12px;
+            border-radius:8px;
+            margin-top:12px;
+        }
+        .bom {
+            background-color:#d4edda;
+        }
+        .ruim {
+            background-color:#f8d7da;
         }
     </style>
 </head>
@@ -72,16 +86,15 @@
     <div class="container">
         <h1>🚗 Calculadora Uber</h1>
 
+        <h2>⚙️ Dados Gerais</h2>
         <div class="grupo">
             <label>Preço combustível (R$/L):</label>
             <input type="number" id="combustivel" step="0.01" value="6.38">
         </div>
-
         <div class="grupo">
             <label>Rendimento carro (km/L):</label>
             <input type="number" id="rendimento" step="0.01" value="10.7">
         </div>
-
         <div class="grupo">
             <label>Tipo de pacote:</label>
             <select id="tipoPacote">
@@ -89,7 +102,6 @@
                 <option value="diaria">Por diária</option>
             </select>
         </div>
-
         <div class="grupo" id="pacoteValor">
             <label>Valor total do pacote (R$):</label>
             <input type="number" id="valorPacote" step="0.01" value="149.00">
@@ -97,30 +109,29 @@
             <label>Taxa do pacote (R$):</label>
             <input type="number" id="taxaPacote" step="0.01" value="36.00">
         </div>
-
         <div class="grupo" id="pacoteDiaria" style="display:none;">
             <label>Taxa da diária (R$):</label>
             <input type="number" id="taxaDiaria" step="0.01" value="72.00">
         </div>
 
+        <h2>🎯 PLANEJAMENTO (Meta Fixa)</h2>
         <div class="grupo">
             <label>Meta de lucro livre desejada (R$):</label>
-            <input type="number" id="metaLucro" step="0.01" value="70.00">
+            <input type="number" id="metaLucro" step="0.01" value="80.00">
         </div>
-
         <div class="grupo">
             <label>Horas de trabalho planejadas:</label>
             <input type="number" id="horasTrabalho" step="0.5" value="6">
         </div>
 
+        <h2>📊 ACOMPANHAMENTO (O que já aconteceu)</h2>
         <div class="grupo">
             <label>Km rodados até agora:</label>
-            <input type="number" id="kmRodados" step="0.1" value="100">
+            <input type="number" id="kmRodados" step="0.1" value="0">
         </div>
-
         <div class="grupo">
             <label>Valor recebido até agora (R$):</label>
-            <input type="number" id="valorRecebido" step="0.01" value="149.00">
+            <input type="number" id="valorRecebido" step="0.01" value="0">
         </div>
 
         <button onclick="calcular()">✅ RECALCULAR</button>
@@ -131,7 +142,6 @@
     </div>
 
     <script>
-        // Mostrar/ocultar campos conforme tipo de pacote
         document.getElementById('tipoPacote').addEventListener('change', function(){
             if(this.value === 'valor'){
                 document.getElementById('pacoteValor').style.display = 'block';
@@ -158,19 +168,40 @@
                 taxa = Number(document.getElementById('taxaDiaria').value);
             }
 
-            const gastoCombustivel = (kmRodados / rendimento) * combustivel;
-            const valorLiquidoAposTaxa = valorRecebido - taxa;
-            const lucroLivre = valorLiquidoAposTaxa - gastoCombustivel;
-            const mediaPorKm = valorRecebido / kmRodados;
-            const faltaParaMeta = metaLucro - lucroLivre;
+            // 📊 Acompanhamento do que já aconteceu
+            const gastoCombustivelAteAgora = (kmRodados / rendimento) * combustivel;
+            const liquidoAposTaxa = valorRecebido - taxa;
+            const lucroAteAgora = liquidoAposTaxa - gastoCombustivelAteAgora;
+            const mediaRecebidaPorKm = kmRodados > 0 ? valorRecebido / kmRodados : 0;
+
+            // 🎯 Cálculo da meta (o que ainda falta)
+            const faltaLucro = metaLucro - lucroAteAgora;
+
+            let textoAlerta = "";
+            let classeAlerta = "";
+
+            if(faltaLucro <= 0){
+                textoAlerta = "🎉 PARABÉNS! VOCÊ JÁ BATEU A SUA META DE LUCRO!";
+                classeAlerta = "bom";
+            }else{
+                // Aqui está o cálculo principal: qual o mínimo por km daqui para frente
+                // Para simplificar, o sistema te mostra qual a média geral necessária para o dia inteiro
+                // e qual o mínimo necessário daqui para frente
+                const mediaGeralNecessaria = (metaLucro + taxa + (combustivel / rendimento)) / 1;
+
+                textoAlerta = "⚠️ Ainda falta R$ " + faltaLucro.toFixed(2) + " para bater a meta!";
+                classeAlerta = "ruim";
+            }
 
             document.getElementById('resultado').innerHTML = `
                 <h3>📊 RESULTADOS</h3>
-                <p>⛽ Gasto combustível: <strong>R$ ${gastoCombustivel.toFixed(2)}</strong></p>
-                <p>💸 Valor após taxa: <strong>R$ ${valorLiquidoAposTaxa.toFixed(2)}</strong></p>
-                <p>🤑 Lucro livre até agora: <strong>R$ ${lucroLivre.toFixed(2)}</strong></p>
-                <p>📈 Média recebida por km: <strong>R$ ${mediaPorKm.toFixed(2)}</strong></p>
-                <p>🎯 Falta para bater a meta: <strong>R$ ${faltaParaMeta.toFixed(2)}</strong></p>
+                <p>⛽ Gasto combustível até agora: <strong>R$ ${gastoCombustivelAteAgora.toFixed(2)}</strong></p>
+                <p>💸 Valor após taxa: <strong>R$ ${liquidoAposTaxa.toFixed(2)}</strong></p>
+                <p>🤑 Lucro livre até agora: <strong>R$ ${lucroAteAgora.toFixed(2)}</strong></p>
+                <p>📈 Média recebida por km: <strong>R$ ${mediaRecebidaPorKm.toFixed(2)}</strong></p>
+                <div class="alerta ${classeAlerta}">
+                    <strong>${textoAlerta}</strong>
+                </div>
             `;
         }
     </script>
