@@ -1,209 +1,1523 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora Uber</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-        body {
-            margin: 15px;
-            background-color: #f0f4f8;
-        }
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            background: white;
-            padding: 18px;
-            border-radius: 14px;
-            box-shadow: 0 2px 10px #00000018;
-        }
-        h1 {
-            text-align: center;
-            color: #222;
-            font-size: 22px;
-            margin-top: 0;
-        }
-        h2 {
-            font-size: 17px;
-            color: #2c3e50;
-            border-left: 4px solid #28a745;
-            padding-left: 10px;
-        }
-        .grupo {
-            margin-bottom: 14px;
-        }
-        label {
-            display: block;
-            margin-bottom: 4px;
-            font-weight: bold;
-            color: #333;
-        }
-        input, select {
-            width: 100%;
-            padding: 11px;
-            font-size: 16px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-        }
-        button {
-            width: 100%;
-            padding: 14px;
-            background-color: #28a745;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        button:active {
-            background-color: #218838;
-        }
-        .resultado {
-            margin-top: 18px;
-            padding: 14px;
-            background-color: #e9f7ef;
-            border-radius: 10px;
-        }
-        .alerta {
-            padding:12px;
-            border-radius:8px;
-            margin-top:12px;
-        }
-        .bom {
-            background-color:#d4edda;
-        }
-        .ruim {
-            background-color:#f8d7da;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Calculadora Uber Pro — Controle & Metas</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #172033;
+      --input-bg: #1e293b;
+      --border: #2a3a54;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.45);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.45);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px 12px 48px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      border: 1.5px solid var(--green);
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--green);
+    }
+
+    .btn-reset {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+
+    .btn-reset.confirm {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #e2e8f0;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Forms */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--green);
+    }
+
+    .hint-box {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: #6ee7b7;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 4px 0 12px;
+    }
+
+    .hint-box.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .hint-box.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .hint-box.blue {
+      background: var(--blue-bg);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--blue);
+    }
+
+    .mini-btn {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-primary:active { opacity: 0.85; }
+
+    /* Mode Selector */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      text-align: left;
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .mode-btn strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .mode-btn span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .mode-btn.active {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .mode-btn.active strong { color: #6ee7b7; }
+
+    /* Badges */
+    .badges {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+
+    .badge.ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #6ee7b7;
+    }
+
+    .badge.pending {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #fca5a5;
+    }
+
+    .badge.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Stats */
+    .hero-stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .hero-stat .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-stat .val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-box .val {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .neu { color: var(--blue); }
+    .amb { color: var(--amber); }
+
+    /* Compare box */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .compare-box {
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .compare-box.highlight {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .compare-box .lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .compare-box .val {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .delta-pill {
+      text-align: center;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+
+    .delta-pill.down {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #6ee7b7;
+    }
+
+    .delta-pill.up {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .delta-pill.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #6ee7b7;
+    }
+
+    .delta-pill.danger {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: var(--input-bg);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.warn { background: var(--amber); }
+    .progress-fill.danger { background: var(--red); }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    td:last-child, th:last-child { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #052e16;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footnote {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 390px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .compare-box .val { font-size: 19px; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🚗 Calculadora Uber</h1>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">R$</div>
+        <div>
+          <h1>Calculadora Uber Pro</h1>
+          <p>Controle & Metas • Salvo automático</p>
+        </div>
+      </div>
+      <button type="button" id="btnReset" class="btn-reset">Resetar</button>
+    </header>
 
-        <h2>⚙️ Dados Gerais</h2>
-        <div class="grupo">
-            <label>Preço combustível (R$/L):</label>
-            <input type="number" id="combustivel" step="0.01" value="6.38">
-        </div>
-        <div class="grupo">
-            <label>Rendimento carro (km/L):</label>
-            <input type="number" id="rendimento" step="0.01" value="10.7">
-        </div>
-        <div class="grupo">
-            <label>Tipo de pacote:</label>
-            <select id="tipoPacote">
-                <option value="valor">Por valor</option>
-                <option value="diaria">Por diária</option>
-            </select>
-        </div>
-        <div class="grupo" id="pacoteValor">
-            <label>Valor total do pacote (R$):</label>
-            <input type="number" id="valorPacote" step="0.01" value="149.00">
-            <br><br>
-            <label>Taxa do pacote (R$):</label>
-            <input type="number" id="taxaPacote" step="0.01" value="36.00">
-        </div>
-        <div class="grupo" id="pacoteDiaria" style="display:none;">
-            <label>Taxa da diária (R$):</label>
-            <input type="number" id="taxaDiaria" step="0.01" value="72.00">
+    <nav class="tabs" aria-label="Abas principais">
+      <button type="button" id="tab1" class="tab-btn active" onclick="setTab(1)">1. Painel Atual</button>
+      <button type="button" id="tab2" class="tab-btn" onclick="setTab(2)">2. Metas Travadas</button>
+    </nav>
+
+    <!-- ABA 1: PAINEL ATUAL -->
+    <section id="panel1" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Configuração do Turno</span>
+          <span class="card-tag">Tudo editável</span>
         </div>
 
-        <h2>🎯 PLANEJAMENTO (Meta Fixa)</h2>
-        <div class="grupo">
-            <label>Meta de lucro livre desejada (R$):</label>
-            <input type="number" id="metaLucro" step="0.01" value="80.00">
-        </div>
-        <div class="grupo">
-            <label>Horas de trabalho planejadas:</label>
-            <input type="number" id="horasTrabalho" step="0.5" value="6">
+        <div class="field">
+          <label for="p1Tipo">Tipo de Pacote</label>
+          <select id="p1Tipo">
+            <option value="valor">Por Valor (ex.: 149 / 160 dias)</option>
+            <option value="diaria">Por Diária (ex.: 72 / 24h)</option>
+          </select>
         </div>
 
-        <h2>📊 ACOMPANHAMENTO (O que já aconteceu)</h2>
-        <div class="grupo">
-            <label>Km rodados até agora:</label>
-            <input type="number" id="kmRodados" step="0.1" value="0">
-        </div>
-        <div class="grupo">
-            <label>Valor recebido até agora (R$):</label>
-            <input type="number" id="valorRecebido" step="0.01" value="0">
+        <!-- Campos EXCLUSIVOS para Por Valor -->
+        <div id="p1ValorFields">
+          <div class="grid-2">
+            <div class="field">
+              <label for="p1Limite">Limite de ganho neste pacote (R$)</label>
+              <input id="p1Limite" type="number" step="any" min="0" inputmode="decimal" value="149" />
+            </div>
+            <div class="field">
+              <label for="p1TaxaValor">Taxa da Uber (R$)</label>
+              <input id="p1TaxaValor" type="number" step="any" min="0" inputmode="decimal" value="36" />
+            </div>
+          </div>
+          <div id="p1LiquidoTeto" class="hint-box">Líquido antes do combustível no teto: R$ 113,00</div>
         </div>
 
-        <button onclick="calcular()">✅ RECALCULAR</button>
-
-        <div class="resultado" id="resultado">
-            <h3>📊 Resultados aparecerão aqui!</h3>
+        <!-- Campo EXCLUSIVO para Por Diária (sem limite de ganho) -->
+        <div id="p1DiariaFields" class="hidden">
+          <div class="field">
+            <label for="p1TaxaDiaria">Valor da Diária / Taxa da Uber (R$)</label>
+            <input id="p1TaxaDiaria" type="number" step="any" min="0" inputmode="decimal" value="72" />
+          </div>
         </div>
-    </div>
 
-    <script>
-        document.getElementById('tipoPacote').addEventListener('change', function(){
-            if(this.value === 'valor'){
-                document.getElementById('pacoteValor').style.display = 'block';
-                document.getElementById('pacoteDiaria').style.display = 'none';
-            }else{
-                document.getElementById('pacoteValor').style.display = 'none';
-                document.getElementById('pacoteDiaria').style.display = 'block';
+        <div class="grid-2">
+          <div class="field">
+            <label for="p1Gasolina">Gasolina (R$/L)</label>
+            <input id="p1Gasolina" type="number" step="any" min="0" inputmode="decimal" value="6.00" />
+          </div>
+          <div class="field">
+            <label for="p1Consumo">Consumo (km/L)</label>
+            <input id="p1Consumo" type="number" step="any" min="0" inputmode="decimal" value="11.5" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="p1MetaLucro">Meta Lucro Livre (R$)</label>
+            <input id="p1MetaLucro" type="number" step="any" min="0" inputmode="decimal" value="70" />
+          </div>
+          <div class="field">
+            <label for="p1HorasDisp">Horas disponíveis (h)</label>
+            <input id="p1HorasDisp" type="number" step="any" min="0" inputmode="decimal" value="5" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Progresso Atual</span>
+          <span class="card-tag">Atualize parado</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="p1KmRodados">KM rodados</label>
+            <input id="p1KmRodados" type="number" step="any" min="0" inputmode="decimal" value="0" />
+          </div>
+          <div class="field">
+            <label for="p1Faturado">Faturado bruto (R$)</label>
+            <input id="p1Faturado" type="number" step="any" min="0" inputmode="decimal" value="0" />
+          </div>
+          <div class="field">
+            <label for="p1HorasFeitas">Horas já feitas (h)</label>
+            <input id="p1HorasFeitas" type="number" step="any" min="0" inputmode="decimal" value="0" />
+          </div>
+        </div>
+
+        <button type="button" id="btnCalc1" class="btn-primary">Recalcular Painel</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Resumo em Tempo Real</span>
+          <span id="p1CustoKm" class="card-tag">Custo comb.: R$ 0,52/km</span>
+        </div>
+
+        <div id="p1Badges" class="badges"></div>
+
+        <div class="hero-stat">
+          <div class="lbl">Lucro Livre até o momento</div>
+          <div id="p1LucroAtual" class="val neg">-R$ 36,00</div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="stat-box">
+            <div class="lbl">Média ganha / km</div>
+            <div id="p1MediaKm" class="val neu">R$ 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Lucro livre / km</div>
+            <div id="p1LucroKm" class="val">R$ 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Combustível gasto</div>
+            <div id="p1CombGasto" class="val amb">R$ 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Litros gastos</div>
+            <div id="p1Litros" class="val">0,00 L</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Média ganha / hora</div>
+            <div id="p1MediaHora" class="val neu">R$ 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Mínimo / hora restante</div>
+            <div id="p1MinHora" class="val">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="lbl">Falta lucro livre</div>
+            <div id="p1FaltaLucro" class="val amb">R$ 106,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Bruto mínimo base*</div>
+            <div id="p1FaltaBruto" class="val">R$ 106,00</div>
+          </div>
+        </div>
+        <p class="footnote">*Já inclui a taxa e a gasolina gasta até agora (novos KM somam combustível proporcionalmente).</p>
+      </div>
+
+      <!-- Barra do Limite do Pacote (visível somente no modo Por Valor) -->
+      <div id="p1PacoteCard" class="card">
+        <div class="card-header">
+          <span class="card-title">Limite do Pacote</span>
+          <span id="p1PacoteRestante" class="card-tag">Faltam R$ 149,00</span>
+        </div>
+        <div class="progress-wrap">
+          <div id="p1PacoteBar" class="progress-fill"></div>
+        </div>
+        <div id="p1PacoteInfo" class="footnote">Acompanhe quanto falta para atingir o teto bruto antes de iniciar um novo pacote.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Quanto aceitar por KM daqui pra frente</span>
+          <span class="card-tag">Para bater a meta</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Se rodar mais</th>
+              <th>Bruto extra aprox.</th>
+              <th>Mínimo / KM</th>
+            </tr>
+          </thead>
+          <tbody id="p1CenariosBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 2: METAS TRAVADAS -->
+    <section id="panel2" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Configuração do Pacote & Carro</span>
+          <span class="card-tag">Metas fixas</span>
+        </div>
+
+        <div class="field">
+          <label for="p2Tipo">Tipo de Pacote</label>
+          <select id="p2Tipo">
+            <option value="valor">Por Valor (Teto / ex.: 149)</option>
+            <option value="diaria">Por Diária (24h / ex.: 72)</option>
+          </select>
+        </div>
+
+        <!-- Exclusivo Por Valor -->
+        <div id="p2ValorFields">
+          <div class="grid-2">
+            <div class="field">
+              <label for="p2Limite">Limite do Pacote (R$)</label>
+              <input id="p2Limite" type="number" step="any" min="0" inputmode="decimal" value="149" />
+            </div>
+            <div class="field">
+              <label for="p2TaxaValor">Taxa da Uber (R$)</label>
+              <input id="p2TaxaValor" type="number" step="any" min="0" inputmode="decimal" value="36" />
+            </div>
+          </div>
+          <div id="p2LiquidoTeto" class="hint-box">Líquido antes do combustível no teto: R$ 113,00</div>
+        </div>
+
+        <!-- Exclusivo Por Diária -->
+        <div id="p2DiariaFields" class="hidden">
+          <div class="field">
+            <label for="p2TaxaDiaria">Valor da Diária / Taxa da Uber (R$)</label>
+            <input id="p2TaxaDiaria" type="number" step="any" min="0" inputmode="decimal" value="72" />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="p2Gasolina">Gasolina (R$/L)</label>
+            <input id="p2Gasolina" type="number" step="any" min="0" inputmode="decimal" value="6.00" />
+          </div>
+          <div class="field">
+            <label for="p2Consumo">Consumo (km/L)</label>
+            <input id="p2Consumo" type="number" step="any" min="0" inputmode="decimal" value="11.5" />
+          </div>
+          <div class="field">
+            <label for="p2HorasDisp">Horas disp. (h)</label>
+            <input id="p2HorasDisp" type="number" step="any" min="0" inputmode="decimal" value="5" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Escolha sua Estratégia Travada</span>
+        </div>
+
+        <div class="mode-grid">
+          <button type="button" id="mBtn1" class="mode-btn active" onclick="setModo2(1)">
+            <strong>1. Gasto Fixo de Gasolina</strong>
+            <span>Trave quanto quer gastar de combustível e veja quantos KM roda e o R$/km para bater o faturamento alvo.</span>
+          </button>
+          <button type="button" id="mBtn2" class="mode-btn" onclick="setModo2(2)">
+            <strong>2. Lucro Livre Alvo</strong>
+            <span>Trave o lucro limpo desejado e os KM planejados; o mínimo por KM sobe ou desce conforme seu ganho real.</span>
+          </button>
+          <button type="button" id="mBtn3" class="mode-btn" onclick="setModo2(3)">
+            <strong>3. Limite de KM + Lucro Livre</strong>
+            <span>Ideal para diária: trave o máximo de KM, o lucro livre e o valor abastecido.</span>
+          </button>
+        </div>
+
+        <!-- Modo 1 -->
+        <div id="p2Modo1Fields">
+          <div class="grid-2">
+            <div class="field">
+              <label for="m1GasolinaFixa">Gasto fixo gasolina (R$)</label>
+              <input id="m1GasolinaFixa" type="number" step="any" min="0" inputmode="decimal" value="55" />
+            </div>
+            <div class="field">
+              <label for="m1FaturamentoAlvo">Faturamento alvo (R$)</label>
+              <input id="m1FaturamentoAlvo" type="number" step="any" min="0" inputmode="decimal" value="149" />
+            </div>
+          </div>
+          <button type="button" id="m1UseLimiteBtn" class="mini-btn" onclick="usarLimiteComoAlvo()">Usar limite do pacote como alvo</button>
+        </div>
+
+        <!-- Modo 2 -->
+        <div id="p2Modo2Fields" class="hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="m2LucroAlvo">Lucro Livre Alvo (R$)</label>
+              <input id="m2LucroAlvo" type="number" step="any" min="0" inputmode="decimal" value="80" />
+            </div>
+            <div class="field">
+              <label for="m2KmPlanejado">KM planejados totais</label>
+              <input id="m2KmPlanejado" type="number" step="any" min="0" inputmode="decimal" value="50" />
+            </div>
+          </div>
+          <div id="m2CapHint" class="hint-box blue hidden">
+            <span id="m2CapText"></span><br />
+            <button type="button" id="m2UseMaxKmBtn" class="mini-btn" onclick="usarKmMaxPacote()">Usar KM máximo do pacote</button>
+          </div>
+        </div>
+
+        <!-- Modo 3 -->
+        <div id="p2Modo3Fields" class="hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="m3KmMax">Limite máximo de KM</label>
+              <input id="m3KmMax" type="number" step="any" min="0" inputmode="decimal" value="200" />
+            </div>
+            <div class="field">
+              <label for="m3LucroAlvo">Lucro Livre Alvo (R$)</label>
+              <input id="m3LucroAlvo" type="number" step="any" min="0" inputmode="decimal" value="400" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="m3Abastecido">Valor abastecido (R$)</label>
+              <input id="m3Abastecido" type="number" step="any" min="0" inputmode="decimal" value="120" />
+            </div>
+            <div class="field">
+              <label for="m3CombModo">Como descontar combustível?</label>
+              <select id="m3CombModo">
+                <option value="abastecido">Recuperar valor abastecido</option>
+                <option value="proporcional">Proporcional aos KM (km/L)</option>
+              </select>
+            </div>
+          </div>
+          <div id="m3AutonomiaHint" class="hint-box blue"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Atualização de Progresso</span>
+          <span class="card-tag">Parado com segurança</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="p2KmFeitos">KM já rodados</label>
+            <input id="p2KmFeitos" type="number" step="any" min="0" inputmode="decimal" value="0" />
+          </div>
+          <div class="field">
+            <label for="p2FaturadoFeito">Já faturado (R$)</label>
+            <input id="p2FaturadoFeito" type="number" step="any" min="0" inputmode="decimal" value="0" />
+          </div>
+          <div class="field">
+            <label for="p2HorasFeitas">Horas feitas (h)</label>
+            <input id="p2HorasFeitas" type="number" step="any" min="0" inputmode="decimal" value="0" />
+          </div>
+        </div>
+
+        <button type="button" id="btnCalc2" class="btn-primary">Recalcular Meta Travada</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Resultado Dinâmico</span>
+          <span id="p2StatusBanner" class="card-tag">Meta ativa</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box">
+            <div class="lbl">Meta Inicial / KM</div>
+            <div id="p2MetaInicialKm" class="val neu">R$ 0,00</div>
+          </div>
+          <div class="compare-box highlight">
+            <div class="lbl">Novo Mínimo / KM</div>
+            <div id="p2NovoMinKm" class="val pos">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div id="p2DeltaBadge" class="delta-pill">Preencha o progresso para comparar</div>
+        <div id="p2AlertaTeto" class="hint-box red hidden"></div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="stat-box">
+            <div class="lbl">Novo mínimo / hora</div>
+            <div id="p2NovoMinHora" class="val neu">R$ 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Falta faturar (bruto)</div>
+            <div id="p2FaltaFaturar" class="val amb">R$ 0,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">KM restantes</div>
+            <div id="p2KmRestantes" class="val">0,0 km</div>
+          </div>
+          <div class="stat-box">
+            <div class="lbl">Lucro livre atual</div>
+            <div id="p2LucroAtual" class="val">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div id="p2ExtrasGrid" class="grid-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Cálculos atualizados!</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'uberProCalc_v3';
+      const INPUT_IDS = [
+        'p1Tipo', 'p1Limite', 'p1TaxaValor', 'p1TaxaDiaria', 'p1Gasolina', 'p1Consumo',
+        'p1MetaLucro', 'p1HorasDisp', 'p1KmRodados', 'p1Faturado', 'p1HorasFeitas',
+        'p2Tipo', 'p2Limite', 'p2TaxaValor', 'p2TaxaDiaria', 'p2Gasolina', 'p2Consumo',
+        'p2HorasDisp', 'm1GasolinaFixa', 'm1FaturamentoAlvo', 'm2LucroAlvo', 'm2KmPlanejado',
+        'm3KmMax', 'm3LucroAlvo', 'm3Abastecido', 'm3CombModo', 'p2KmFeitos',
+        'p2FaturadoFeito', 'p2HorasFeitas'
+      ];
+
+      const DEFAULTS = {
+        p1Tipo: 'valor',
+        p1Limite: '149',
+        p1TaxaValor: '36',
+        p1TaxaDiaria: '72',
+        p1Gasolina: '6.00',
+        p1Consumo: '11.5',
+        p1MetaLucro: '70',
+        p1HorasDisp: '5',
+        p1KmRodados: '0',
+        p1Faturado: '0',
+        p1HorasFeitas: '0',
+        p2Tipo: 'valor',
+        p2Limite: '149',
+        p2TaxaValor: '36',
+        p2TaxaDiaria: '72',
+        p2Gasolina: '6.00',
+        p2Consumo: '11.5',
+        p2HorasDisp: '5',
+        m1GasolinaFixa: '55',
+        m1FaturamentoAlvo: '149',
+        m2LucroAlvo: '80',
+        m2KmPlanejado: '50',
+        m3KmMax: '200',
+        m3LucroAlvo: '400',
+        m3Abastecido: '120',
+        m3CombModo: 'abastecido',
+        p2KmFeitos: '0',
+        p2FaturadoFeito: '0',
+        p2HorasFeitas: '0'
+      };
+
+      let activeTab = 1;
+      let p2Modo = 1;
+      let toastTimer = null;
+      let resetTimer = null;
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function getNum(id) {
+        const node = el(id);
+        if (!node) return 0;
+        const raw = String(node.value || '').replace(',', '.');
+        const val = parseFloat(raw);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      }
+
+      function formatBRL(value) {
+        if (!Number.isFinite(value)) return '—';
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatNum(value, dec) {
+        if (!Number.isFinite(value)) return '—';
+        return value.toLocaleString('pt-BR', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+      }
+
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          t.classList.remove('show');
+        }, 1800);
+      }
+
+      function saveState() {
+        try {
+          const data = { activeTab: activeTab, p2Modo: p2Modo };
+          INPUT_IDS.forEach(function (id) {
+            const node = el(id);
+            if (node) data[id] = node.value;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+          INPUT_IDS.forEach(function (id) {
+            const node = el(id);
+            if (node && data[id] !== undefined) node.value = data[id];
+          });
+          if (data.activeTab === 1 || data.activeTab === 2) activeTab = data.activeTab;
+          if (data.p2Modo === 1 || data.p2Modo === 2 || data.p2Modo === 3) p2Modo = data.p2Modo;
+        } catch (e) {}
+      }
+
+      window.setTab = function (num) {
+        activeTab = num === 2 ? 2 : 1;
+        el('tab1').classList.toggle('active', activeTab === 1);
+        el('tab2').classList.toggle('active', activeTab === 2);
+        el('panel1').classList.toggle('active', activeTab === 1);
+        el('panel2').classList.toggle('active', activeTab === 2);
+        saveState();
+      };
+
+      window.setModo2 = function (modo) {
+        p2Modo = (modo === 2 || modo === 3) ? modo : 1;
+        updateModo2UI();
+        calcAba2(false);
+        saveState();
+      };
+
+      window.usarLimiteComoAlvo = function () {
+        el('m1FaturamentoAlvo').value = getNum('p2Limite');
+        calcAba2(true);
+        saveState();
+      };
+
+      window.usarKmMaxPacote = function () {
+        const limite = getNum('p2Limite');
+        const taxa = getNum('p2TaxaValor');
+        const lucro = getNum('m2LucroAlvo');
+        const gas = getNum('p2Gasolina');
+        const consumo = getNum('p2Consumo');
+        const maxComb = limite - taxa - lucro;
+        if (maxComb <= 0 || gas <= 0 || consumo <= 0) {
+          showToast('Sem margem p/ combustível no teto!');
+          return;
+        }
+        const maxKm = (maxComb / gas) * consumo;
+        el('m2KmPlanejado').value = maxKm.toFixed(1);
+        calcAba2(true);
+        saveState();
+      };
+
+      function updatePacote1UI() {
+        const isValor = el('p1Tipo').value === 'valor';
+        el('p1ValorFields').classList.toggle('hidden', !isValor);
+        el('p1DiariaFields').classList.toggle('hidden', isValor);
+        el('p1PacoteCard').classList.toggle('hidden', !isValor);
+      }
+
+      function updatePacote2UI() {
+        const isValor = el('p2Tipo').value === 'valor';
+        el('p2ValorFields').classList.toggle('hidden', !isValor);
+        el('p2DiariaFields').classList.toggle('hidden', isValor);
+        el('m1UseLimiteBtn').classList.toggle('hidden', !isValor);
+        el('m2CapHint').classList.toggle('hidden', !isValor || p2Modo !== 2);
+      }
+
+      function updateModo2UI() {
+        el('mBtn1').classList.toggle('active', p2Modo === 1);
+        el('mBtn2').classList.toggle('active', p2Modo === 2);
+        el('mBtn3').classList.toggle('active', p2Modo === 3);
+        el('p2Modo1Fields').classList.toggle('hidden', p2Modo !== 1);
+        el('p2Modo2Fields').classList.toggle('hidden', p2Modo !== 2);
+        el('p2Modo3Fields').classList.toggle('hidden', p2Modo !== 3);
+        updatePacote2UI();
+      }
+
+      function calcAba1(showFeedback) {
+        const isValor = el('p1Tipo').value === 'valor';
+        const limite = isValor ? getNum('p1Limite') : 0;
+        const taxa = isValor ? getNum('p1TaxaValor') : getNum('p1TaxaDiaria');
+        const gas = getNum('p1Gasolina');
+        const consumo = getNum('p1Consumo');
+        const metaLucro = getNum('p1MetaLucro');
+        const horasDisp = getNum('p1HorasDisp');
+
+        const km = getNum('p1KmRodados');
+        const faturado = getNum('p1Faturado');
+        const horasFeitas = getNum('p1HorasFeitas');
+
+        if (isValor) {
+          const liqTeto = limite - taxa;
+          const tetoNote = el('p1LiquidoTeto');
+          tetoNote.textContent = 'Líquido antes do combustível no teto: ' + formatBRL(liqTeto);
+          tetoNote.className = 'hint-box' + (liqTeto < 0 ? ' red' : '');
+        }
+
+        const custoPorKm = consumo > 0 ? gas / consumo : 0;
+        const litros = consumo > 0 ? km / consumo : 0;
+        const combGasto = litros * gas;
+        const lucroAtual = faturado - taxa - combGasto;
+
+        const mediaKm = km > 0 ? faturado / km : 0;
+        const lucroKm = km > 0 ? lucroAtual / km : 0;
+        const mediaHora = horasFeitas > 0 ? faturado / horasFeitas : 0;
+
+        const brutoNecessarioBase = taxa + combGasto + metaLucro;
+        const faltaBrutoBase = Math.max(0, brutoNecessarioBase - faturado);
+        const faltaLucro = Math.max(0, metaLucro - lucroAtual);
+        const horasRest = Math.max(0, horasDisp - horasFeitas);
+
+        el('p1CustoKm').textContent = consumo > 0
+          ? 'Custo comb.: ' + formatBRL(custoPorKm) + '/km'
+          : 'Informe o consumo (km/L)';
+
+        // Badges de pagamento
+        const taxaPaga = faturado >= taxa;
+        const taxaFalta = Math.max(0, taxa - faturado);
+        const combPago = faturado >= (taxa + combGasto);
+        const combFalta = Math.max(0, (taxa + combGasto) - faturado);
+        const metaBatida = lucroAtual >= metaLucro;
+
+        const taxaLabel = isValor ? 'Taxa do pacote' : 'Diária (24h)';
+        el('p1Badges').innerHTML =
+          '<div class="badge ' + (taxaPaga ? 'ok' : 'pending') + '">' +
+            '<span>' + taxaLabel + ' (' + formatBRL(taxa) + ')</span>' +
+            '<span>' + (taxaPaga ? 'PAGA ✓' : 'Falta ' + formatBRL(taxaFalta)) + '</span>' +
+          '</div>' +
+          '<div class="badge ' + (combPago ? 'ok' : 'pending') + '">' +
+            '<span>Combustível gasto (' + formatBRL(combGasto) + ')</span>' +
+            '<span>' + (combPago ? 'PAGO ✓' : 'Falta ' + formatBRL(combFalta)) + '</span>' +
+          '</div>' +
+          '<div class="badge ' + (metaBatida ? 'ok' : 'warn') + '">' +
+            '<span>Meta lucro livre (' + formatBRL(metaLucro) + ')</span>' +
+            '<span>' + (metaBatida ? 'BATIDA ✓' : 'Falta ' + formatBRL(faltaLucro)) + '</span>' +
+          '</div>';
+
+        const lucroEl = el('p1LucroAtual');
+        lucroEl.textContent = formatBRL(lucroAtual);
+        lucroEl.className = 'val ' + (lucroAtual > 0 ? 'pos' : lucroAtual < 0 ? 'neg' : '');
+
+        el('p1MediaKm').textContent = formatBRL(mediaKm);
+        const lkEl = el('p1LucroKm');
+        lkEl.textContent = formatBRL(lucroKm);
+        lkEl.className = 'val ' + (lucroKm > 0 ? 'pos' : lucroKm < 0 ? 'neg' : '');
+
+        el('p1CombGasto').textContent = formatBRL(combGasto);
+        el('p1Litros').textContent = formatNum(litros, 2) + ' L';
+        el('p1MediaHora').textContent = formatBRL(mediaHora);
+        el('p1MinHora').textContent = faltaLucro <= 0
+          ? 'Meta batida'
+          : (horasRest > 0 ? formatBRL(faltaBrutoBase / horasRest) : 'Sem horas');
+        el('p1FaltaLucro').textContent = faltaLucro <= 0 ? 'Batida!' : formatBRL(faltaLucro);
+        el('p1FaltaBruto').textContent = faltaBrutoBase <= 0 ? 'Batida!' : formatBRL(faltaBrutoBase);
+
+        // Barra do limite do pacote
+        if (isValor) {
+          const pct = limite > 0 ? Math.min(100, (faturado / limite) * 100) : 0;
+          const faltaTeto = Math.max(0, limite - faturado);
+          const bar = el('p1PacoteBar');
+          bar.style.width = pct.toFixed(1) + '%';
+          bar.className = 'progress-fill' + (pct >= 100 ? ' danger' : pct >= 85 ? ' warn' : '');
+
+          el('p1PacoteRestante').textContent = faturado >= limite
+            ? 'Teto atingido!'
+            : 'Faltam ' + formatBRL(faltaTeto);
+
+          const lucroMaxNoTeto = limite - taxa - combGasto;
+          el('p1PacoteInfo').textContent = faturado >= limite
+            ? 'Você atingiu o limite bruto deste pacote. Novas corridas iniciarão outro pacote.'
+            : formatNum(pct, 0) + '% do limite usado. Sem rodar mais nada, sobraria até ' +
+              formatBRL(lucroMaxNoTeto) + ' livres no teto (novos KM descontam combustível).';
+        }
+
+        // Cenários por KM restante
+        const passos = [20, 40, 60, 100];
+        let rows = '';
+        if (faltaLucro <= 0) {
+          rows = '<tr><td colspan="3" class="pos" style="text-align:center;font-weight:700;">Meta de lucro livre já atingida!</td></tr>';
+        } else {
+          passos.forEach(function (kExtra) {
+            const extraBruto = faltaLucro + (kExtra * custoPorKm);
+            const minKm = extraBruto / kExtra;
+            const excedeTeto = isValor && limite > 0 && (faturado + extraBruto > limite);
+            rows +=
+              '<tr>' +
+                '<td>+' + kExtra + ' km</td>' +
+                '<td>' + formatBRL(extraBruto) + (excedeTeto ? ' <span class="neg">*</span>' : '') + '</td>' +
+                '<td class="' + (excedeTeto ? 'neg' : 'amb') + '"><strong>' + formatBRL(minKm) + '/km</strong></td>' +
+              '</tr>';
+          });
+          if (isValor && limite > 0) {
+            rows += '<tr><td colspan="3" class="footnote" style="text-align:left;">*Passa do limite do pacote atual (' + formatBRL(limite) + ').</td></tr>';
+          }
+        }
+        el('p1CenariosBody').innerHTML = rows;
+
+        if (showFeedback) showToast('Painel atualizado!');
+      }
+
+      function calcAba2(showFeedback) {
+        const isValor = el('p2Tipo').value === 'valor';
+        const limite = isValor ? getNum('p2Limite') : 0;
+        const taxa = isValor ? getNum('p2TaxaValor') : getNum('p2TaxaDiaria');
+        const gas = getNum('p2Gasolina');
+        const consumo = getNum('p2Consumo');
+        const horasDisp = getNum('p2HorasDisp');
+
+        const kmFeitos = getNum('p2KmFeitos');
+        const faturadoFeito = getNum('p2FaturadoFeito');
+        const horasFeitas = getNum('p2HorasFeitas');
+
+        const custoPorKm = consumo > 0 ? gas / consumo : 0;
+        const horasRest = Math.max(0, horasDisp - horasFeitas);
+
+        if (isValor) {
+          const liqTeto = limite - taxa;
+          const note = el('p2LiquidoTeto');
+          note.textContent = 'Líquido antes do combustível no teto: ' + formatBRL(liqTeto);
+          note.className = 'hint-box' + (liqTeto < 0 ? ' red' : '');
+        }
+
+        let metaInicialKm = 0;
+        let novoMinKm = 0;
+        let faltaFaturar = 0;
+        let kmRestantes = 0;
+        let lucroAtual = 0;
+        let metaBatida = false;
+        let semKm = false;
+        let fatTotalPrevisto = 0;
+        let extrasHtml = '';
+        let alertaTeto = '';
+
+        if (p2Modo === 1) {
+          // 1. Gasto Fixo de Gasolina
+          const gasFixa = getNum('m1GasolinaFixa');
+          const fatAlvo = getNum('m1FaturamentoAlvo');
+          const kmTotal = (gas > 0 && consumo > 0) ? (gasFixa / gas) * consumo : 0;
+          const gasGastaReal = kmFeitos * custoPorKm;
+          const gasRestante = Math.max(0, gasFixa - gasGastaReal);
+
+          kmRestantes = (gas > 0 && consumo > 0) ? (gasRestante / gas) * consumo : 0;
+          fatTotalPrevisto = fatAlvo;
+          metaInicialKm = kmTotal > 0 ? fatAlvo / kmTotal : 0;
+          faltaFaturar = Math.max(0, fatAlvo - faturadoFeito);
+          lucroAtual = faturadoFeito - taxa - gasGastaReal;
+          const lucroFinalPrev = fatAlvo - taxa - gasFixa;
+
+          metaBatida = faturadoFeito >= fatAlvo && fatAlvo > 0;
+          semKm = !metaBatida && kmRestantes <= 0;
+          novoMinKm = metaBatida ? 0 : (kmRestantes > 0 ? faltaFaturar / kmRestantes : Infinity);
+
+          if (isValor && limite > 0 && fatAlvo > limite) {
+            alertaTeto = 'Atenção: o faturamento alvo (' + formatBRL(fatAlvo) + ') passa do limite deste pacote (' + formatBRL(limite) + ').';
+          }
+
+          extrasHtml =
+            '<div class="stat-box"><div class="lbl">KM totais p/ ' + formatBRL(gasFixa) + '</div><div class="val">' + formatNum(kmTotal, 1) + ' km</div></div>' +
+            '<div class="stat-box"><div class="lbl">Lucro livre previsto</div><div class="val ' + (lucroFinalPrev >= 0 ? 'pos' : 'neg') + '">' + formatBRL(lucroFinalPrev) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Gasolina gasta</div><div class="val amb">' + formatBRL(gasGastaReal) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Gasolina restante</div><div class="val neu">' + formatBRL(gasRestante) + '</div></div>';
+        } else if (p2Modo === 2) {
+          // 2. Lucro Livre Alvo
+          const lucroAlvo = getNum('m2LucroAlvo');
+          const kmPlan = getNum('m2KmPlanejado');
+          const combPlan = kmPlan * custoPorKm;
+          fatTotalPrevisto = taxa + lucroAlvo + combPlan;
+
+          const combGasto = kmFeitos * custoPorKm;
+          lucroAtual = faturadoFeito - taxa - combGasto;
+          const faltaLucro = lucroAlvo - lucroAtual;
+          kmRestantes = Math.max(0, kmPlan - kmFeitos);
+          faltaFaturar = faltaLucro > 0 ? (faltaLucro + kmRestantes * custoPorKm) : 0;
+
+          metaInicialKm = kmPlan > 0 ? fatTotalPrevisto / kmPlan : 0;
+          metaBatida = lucroAtual >= lucroAlvo && lucroAlvo > 0;
+          semKm = !metaBatida && kmRestantes <= 0;
+          novoMinKm = metaBatida ? 0 : (kmRestantes > 0 ? faltaFaturar / kmRestantes : Infinity);
+
+          // Dica do teto no modo Por Valor
+          const capHint = el('m2CapHint');
+          capHint.classList.toggle('hidden', !isValor);
+          if (isValor) {
+            const maxComb = limite - taxa - lucroAlvo;
+            const btnMax = el('m2UseMaxKmBtn');
+            if (maxComb < 0) {
+              capHint.className = 'hint-box red';
+              el('m2CapText').textContent = 'No teto de ' + formatBRL(limite) + ' menos taxa de ' + formatBRL(taxa) + ', sobram ' + formatBRL(limite - taxa) + ' — menor que o lucro desejado.';
+              btnMax.classList.add('hidden');
+            } else {
+              const maxKm = (gas > 0 && consumo > 0) ? (maxComb / gas) * consumo : 0;
+              capHint.className = 'hint-box blue';
+              el('m2CapText').textContent = 'No teto de ' + formatBRL(limite) + ' (taxa ' + formatBRL(taxa) + '), cabem até ' + formatBRL(maxComb) + ' de gasolina (~' + formatNum(maxKm, 1) + ' km).';
+              btnMax.classList.remove('hidden');
             }
+            if (limite > 0 && (faturadoFeito + faltaFaturar > limite + 0.01)) {
+              alertaTeto = 'Atenção: para atingir ' + formatBRL(lucroAlvo) + ' livres rodando ' + formatNum(kmPlan, 1) + ' km, seria preciso faturar ' + formatBRL(faturadoFeito + faltaFaturar) + ' — acima do limite de ' + formatBRL(limite) + '.';
+            }
+          }
+
+          extrasHtml =
+            '<div class="stat-box"><div class="lbl">Faturamento total neces.</div><div class="val neu">' + formatBRL(fatTotalPrevisto) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Combustível planejado</div><div class="val amb">' + formatBRL(combPlan) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Falta lucro livre</div><div class="val">' + formatBRL(Math.max(0, faltaLucro)) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Custo comb. / km</div><div class="val">' + formatBRL(custoPorKm) + '</div></div>';
+        } else {
+          // 3. Limite de KM + Lucro Livre
+          const kmMax = getNum('m3KmMax');
+          const lucroAlvo = getNum('m3LucroAlvo');
+          const abastecido = getNum('m3Abastecido');
+          const modoComb = el('m3CombModo').value;
+
+          const litrosTanque = gas > 0 ? abastecido / gas : 0;
+          const autonomiaKm = litrosTanque * consumo;
+          const autoHint = el('m3AutonomiaHint');
+          autoHint.textContent = formatBRL(abastecido) + ' ≈ ' + formatNum(litrosTanque, 2) + ' L ≈ ' + formatNum(autonomiaKm, 1) + ' km de autonomia.';
+          autoHint.className = 'hint-box ' + ((autonomiaKm < kmMax && abastecido > 0 && modoComb === 'abastecido') ? 'amber' : 'blue');
+
+          kmRestantes = Math.max(0, kmMax - kmFeitos);
+
+          if (modoComb === 'abastecido') {
+            fatTotalPrevisto = taxa + lucroAlvo + abastecido;
+            metaInicialKm = kmMax > 0 ? fatTotalPrevisto / kmMax : 0;
+            lucroAtual = faturadoFeito - taxa - abastecido;
+            faltaFaturar = Math.max(0, fatTotalPrevisto - faturadoFeito);
+            metaBatida = faturadoFeito >= fatTotalPrevisto && fatTotalPrevisto > 0;
+          } else {
+            const combTotal = kmMax * custoPorKm;
+            fatTotalPrevisto = taxa + lucroAlvo + combTotal;
+            metaInicialKm = kmMax > 0 ? fatTotalPrevisto / kmMax : 0;
+            const combGasto = kmFeitos * custoPorKm;
+            lucroAtual = faturadoFeito - taxa - combGasto;
+            const faltaLucro = lucroAlvo - lucroAtual;
+            faltaFaturar = faltaLucro > 0 ? (faltaLucro + kmRestantes * custoPorKm) : 0;
+            metaBatida = lucroAtual >= lucroAlvo && lucroAlvo > 0;
+          }
+
+          semKm = !metaBatida && kmRestantes <= 0;
+          novoMinKm = metaBatida ? 0 : (kmRestantes > 0 ? faltaFaturar / kmRestantes : Infinity);
+
+          if (isValor && limite > 0 && fatTotalPrevisto > limite) {
+            alertaTeto = 'Atenção: o faturamento necessário (' + formatBRL(fatTotalPrevisto) + ') passa do limite deste pacote (' + formatBRL(limite) + ').';
+          }
+
+          extrasHtml =
+            '<div class="stat-box"><div class="lbl">Faturamento total neces.</div><div class="val neu">' + formatBRL(fatTotalPrevisto) + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Meta por hora inicial</div><div class="val">' + (horasDisp > 0 ? formatBRL(fatTotalPrevisto / horasDisp) : '—') + '</div></div>' +
+            '<div class="stat-box"><div class="lbl">Autonomia abastecida</div><div class="val amb">' + formatNum(autonomiaKm, 1) + ' km</div></div>' +
+            '<div class="stat-box"><div class="lbl">Custo comb. / km</div><div class="val">' + formatBRL(custoPorKm) + '</div></div>';
+        }
+
+        // Atualiza UI comparativa
+        el('p2MetaInicialKm').textContent = formatBRL(metaInicialKm);
+        const novoEl = el('p2NovoMinKm');
+        const deltaEl = el('p2DeltaBadge');
+        const bannerEl = el('p2StatusBanner');
+
+        if (metaBatida) {
+          novoEl.textContent = 'Batida!';
+          novoEl.className = 'val pos';
+          deltaEl.textContent = 'META BATIDA! Tudo que entrar a mais agora aumenta seu lucro livre.';
+          deltaEl.className = 'delta-pill done';
+          bannerEl.textContent = 'Concluída ✓';
+        } else if (semKm) {
+          novoEl.textContent = 'Esgotado';
+          novoEl.className = 'val neg';
+          deltaEl.textContent = 'Limite de KM / gasolina atingido antes de fechar a meta. Faltam ' + formatBRL(faltaFaturar) + '.';
+          deltaEl.className = 'delta-pill danger';
+          bannerEl.textContent = 'KM esgotados';
+        } else {
+          novoEl.textContent = formatBRL(novoMinKm);
+          const diff = novoMinKm - metaInicialKm;
+          if (kmFeitos === 0 && faturadoFeito === 0) {
+            novoEl.className = 'val neu';
+            deltaEl.textContent = 'Início do turno: mantenha média acima de ' + formatBRL(metaInicialKm) + '/km.';
+            deltaEl.className = 'delta-pill';
+            bannerEl.textContent = 'Pronto p/ iniciar';
+          } else if (diff < -0.005) {
+            novoEl.className = 'val pos';
+            deltaEl.textContent = 'FOLGA! Caiu ' + formatBRL(Math.abs(diff)) + '/km em relação à meta inicial.';
+            deltaEl.className = 'delta-pill down';
+            bannerEl.textContent = 'Acima da meta';
+          } else if (diff > 0.005) {
+            novoEl.className = 'val amb';
+            deltaEl.textContent = 'ATENÇÃO! Subiu ' + formatBRL(diff) + '/km para compensar o ritmo atual.';
+            deltaEl.className = 'delta-pill up';
+            bannerEl.textContent = 'Abaixo da meta';
+          } else {
+            novoEl.className = 'val neu';
+            deltaEl.textContent = 'Você está exatamente no ritmo planejado!';
+            deltaEl.className = 'delta-pill';
+            bannerEl.textContent = 'No ritmo';
+          }
+        }
+
+        const alertaEl = el('p2AlertaTeto');
+        if (alertaTeto) {
+          alertaEl.textContent = alertaTeto;
+          alertaEl.classList.remove('hidden');
+        } else {
+          alertaEl.classList.add('hidden');
+        }
+
+        el('p2NovoMinHora').textContent = metaBatida
+          ? 'Batida!'
+          : (horasRest > 0 ? formatBRL(faltaFaturar / horasRest) : 'Sem horas');
+        el('p2FaltaFaturar').textContent = metaBatida ? 'R$ 0,00' : formatBRL(faltaFaturar);
+        el('p2KmRestantes').textContent = formatNum(kmRestantes, 1) + ' km';
+
+        const lucroEl2 = el('p2LucroAtual');
+        lucroEl2.textContent = formatBRL(lucroAtual);
+        lucroEl2.className = 'val ' + (lucroAtual > 0 ? 'pos' : lucroAtual < 0 ? 'neg' : '');
+
+        el('p2ExtrasGrid').innerHTML = extrasHtml;
+
+        if (showFeedback) showToast('Meta recalculada!');
+      }
+
+      function bindEvents() {
+        INPUT_IDS.forEach(function (id) {
+          const node = el(id);
+          if (!node) return;
+          const isTab1 = id.indexOf('p1') === 0;
+          const handler = function () {
+            if (id === 'p1Tipo') updatePacote1UI();
+            if (id === 'p2Tipo') updatePacote2UI();
+            if (isTab1) {
+              calcAba1(false);
+            } else {
+              calcAba2(false);
+            }
+            saveState();
+          };
+          node.addEventListener('input', handler);
+          node.addEventListener('change', handler);
         });
 
-        function calcular(){
-            const combustivel = Number(document.getElementById('combustivel').value);
-            const rendimento = Number(document.getElementById('rendimento').value);
-            const tipoPacote = document.getElementById('tipoPacote').value;
-            const metaLucro = Number(document.getElementById('metaLucro').value);
-            const horasTrabalho = Number(document.getElementById('horasTrabalho').value);
-            const kmRodados = Number(document.getElementById('kmRodados').value);
-            const valorRecebido = Number(document.getElementById('valorRecebido').value);
+        el('btnCalc1').addEventListener('click', function () {
+          calcAba1(true);
+          saveState();
+        });
 
-            let taxa;
-            if(tipoPacote === 'valor'){
-                taxa = Number(document.getElementById('taxaPacote').value);
-            }else{
-                taxa = Number(document.getElementById('taxaDiaria').value);
-            }
+        el('btnCalc2').addEventListener('click', function () {
+          calcAba2(true);
+          saveState();
+        });
 
-            // 📊 Acompanhamento do que já aconteceu
-            const gastoCombustivelAteAgora = (kmRodados / rendimento) * combustivel;
-            const liquidoAposTaxa = valorRecebido - taxa;
-            const lucroAteAgora = liquidoAposTaxa - gastoCombustivelAteAgora;
-            const mediaRecebidaPorKm = kmRodados > 0 ? valorRecebido / kmRodados : 0;
+        el('btnReset').addEventListener('click', function () {
+          const btn = el('btnReset');
+          if (!btn.classList.contains('confirm')) {
+            btn.classList.add('confirm');
+            btn.textContent = 'Confirmar?';
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(function () {
+              btn.classList.remove('confirm');
+              btn.textContent = 'Resetar';
+            }, 3000);
+            return;
+          }
+          btn.classList.remove('confirm');
+          btn.textContent = 'Resetar';
+          clearTimeout(resetTimer);
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          Object.keys(DEFAULTS).forEach(function (id) {
+            if (el(id)) el(id).value = DEFAULTS[id];
+          });
+          activeTab = 1;
+          p2Modo = 1;
+          setTab(1);
+          updatePacote1UI();
+          updateModo2UI();
+          calcAba1(false);
+          calcAba2(false);
+          saveState();
+          showToast('Padrões restaurados!');
+        });
+      }
 
-            // 🎯 Cálculo da meta (o que ainda falta)
-            const faltaLucro = metaLucro - lucroAteAgora;
-
-            let textoAlerta = "";
-            let classeAlerta = "";
-
-            if(faltaLucro <= 0){
-                textoAlerta = "🎉 PARABÉNS! VOCÊ JÁ BATEU A SUA META DE LUCRO!";
-                classeAlerta = "bom";
-            }else{
-                // Aqui está o cálculo principal: qual o mínimo por km daqui para frente
-                // Para simplificar, o sistema te mostra qual a média geral necessária para o dia inteiro
-                // e qual o mínimo necessário daqui para frente
-                const mediaGeralNecessaria = (metaLucro + taxa + (combustivel / rendimento)) / 1;
-
-                textoAlerta = "⚠️ Ainda falta R$ " + faltaLucro.toFixed(2) + " para bater a meta!";
-                classeAlerta = "ruim";
-            }
-
-            document.getElementById('resultado').innerHTML = `
-                <h3>📊 RESULTADOS</h3>
-                <p>⛽ Gasto combustível até agora: <strong>R$ ${gastoCombustivelAteAgora.toFixed(2)}</strong></p>
-                <p>💸 Valor após taxa: <strong>R$ ${liquidoAposTaxa.toFixed(2)}</strong></p>
-                <p>🤑 Lucro livre até agora: <strong>R$ ${lucroAteAgora.toFixed(2)}</strong></p>
-                <p>📈 Média recebida por km: <strong>R$ ${mediaRecebidaPorKm.toFixed(2)}</strong></p>
-                <div class="alerta ${classeAlerta}">
-                    <strong>${textoAlerta}</strong>
-                </div>
-            `;
-        }
-    </script>
+      // Inicialização
+      loadState();
+      bindEvents();
+      setTab(activeTab);
+      updatePacote1UI();
+      updateModo2UI();
+      calcAba1(false);
+      calcAba2(false);
+    })();
+  </script>
 </body>
 </html>
